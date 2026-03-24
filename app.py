@@ -24,6 +24,7 @@ DB_PATH = os.path.join(os.path.dirname(__file__), "vuln.db")
 # Database helpers
 # ---------------------------------------------------------------------------
 
+
 def get_db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
@@ -33,8 +34,12 @@ def get_db():
 def init_db():
     conn = get_db()
     c = conn.cursor()
-    c.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, username TEXT, password TEXT, role TEXT)")
-    c.execute("CREATE TABLE IF NOT EXISTS comments (id INTEGER PRIMARY KEY AUTOINCREMENT, author TEXT, body TEXT)")
+    c.execute(
+        "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, username TEXT, password TEXT, role TEXT)"
+    )
+    c.execute(
+        "CREATE TABLE IF NOT EXISTS comments (id INTEGER PRIMARY KEY AUTOINCREMENT, author TEXT, body TEXT)"
+    )
     # seed users
     c.execute("SELECT count(*) FROM users")
     if c.fetchone()[0] == 0:
@@ -95,6 +100,7 @@ HOME_PAGE = """
 # Routes
 # ---------------------------------------------------------------------------
 
+
 @app.route("/")
 def index():
     return HOME_PAGE
@@ -109,24 +115,31 @@ def login():
         password = request.form.get("password", "")
         conn = get_db()
         # VULN: SQL Injection — string concatenation in query
-        query = f"SELECT * FROM users WHERE username='{username}' AND password='{password}'"
+        query = (
+            f"SELECT * FROM users WHERE username='{username}' AND password='{password}'"
+        )
         try:
             row = conn.execute(query).fetchone()
             if row:
                 message = f"<p style='color:lime'>Welcome, {row['username']}! Role: {row['role']}</p>"
             else:
                 # VULN: XSS — username reflected without escaping
-                message = f"<p style='color:red'>Invalid credentials for: {username}</p>"
+                message = (
+                    f"<p style='color:red'>Invalid credentials for: {username}</p>"
+                )
         except Exception as e:
             message = f"<p style='color:orange'>SQL error: {e}</p>"
         conn.close()
 
-    return render_template_string("""
+    return render_template_string(
+        """
     <!DOCTYPE html><html><head><title>Login</title>
     <style>body{background:#1a1a2e;color:#eee;font-family:Arial;padding:2rem}
     input{padding:6px;margin:4px 0;width:220px}button{padding:8px 16px;cursor:pointer}</style></head>
     <body><h2>Login</h2>
-    """ + message + """
+    """
+        + message
+        + """
     <form method="POST">
       <input name="username" placeholder="Username"><br>
       <input name="password" type="password" placeholder="Password"><br>
@@ -134,7 +147,8 @@ def login():
     </form>
     <p><a href="/" style="color:#e94560">Back</a></p>
     </body></html>
-    """)
+    """
+    )
 
 
 # 2) Reflected XSS
@@ -142,16 +156,22 @@ def login():
 def search():
     q = request.args.get("q", "")
     # VULN: user input reflected directly in HTML
-    return render_template_string("""
+    return render_template_string(
+        """
     <!DOCTYPE html><html><head><title>Search</title>
     <style>body{background:#1a1a2e;color:#eee;font-family:Arial;padding:2rem}
     input{padding:6px;width:300px}button{padding:8px 16px}</style></head>
     <body><h2>Search</h2>
-    <form><input name="q" value=\"""" + q + """"><button>Search</button></form>
-    <p>Results for: """ + q + """</p>
+    <form><input name="q" value=\""""
+        + q
+        + """"><button>Search</button></form>
+    <p>Results for: """
+        + q
+        + """</p>
     <p><a href="/" style="color:#e94560">Back</a></p>
     </body></html>
-    """)
+    """
+    )
 
 
 # 3) Stored XSS
@@ -162,7 +182,9 @@ def comment():
         author = request.form.get("author", "anon")
         body = request.form.get("body", "")
         # VULN: stored without sanitisation
-        conn.execute("INSERT INTO comments (author, body) VALUES (?, ?)", (author, body))
+        conn.execute(
+            "INSERT INTO comments (author, body) VALUES (?, ?)", (author, body)
+        )
         conn.commit()
 
     rows = conn.execute("SELECT * FROM comments ORDER BY id DESC").fetchall()
@@ -197,9 +219,13 @@ def ping():
     # VULN: unsanitised input passed to shell
     try:
         if os.name == "nt":
-            result = subprocess.check_output(f"ping -n 2 {host}", shell=True, stderr=subprocess.STDOUT, timeout=10)
+            result = subprocess.check_output(
+                f"ping -n 2 {host}", shell=True, stderr=subprocess.STDOUT, timeout=10
+            )
         else:
-            result = subprocess.check_output(f"ping -c 2 {host}", shell=True, stderr=subprocess.STDOUT, timeout=10)
+            result = subprocess.check_output(
+                f"ping -c 2 {host}", shell=True, stderr=subprocess.STDOUT, timeout=10
+            )
         output = result.decode(errors="replace")
     except subprocess.CalledProcessError as e:
         output = e.output.decode(errors="replace")
@@ -330,17 +356,19 @@ def fetch():
 @app.route("/api/config")
 def api_config():
     # VULN: sensitive config exposed without auth
-    return jsonify({
-        "database": DB_PATH,
-        "secret_key": "super-secret-key-12345",
-        "api_key": "sk-live-FAKE-KEY-FOR-TESTING-abc123xyz",
-        "admin_password": "admin123",
-        "db_connection_string": "postgresql://admin:admin123@localhost:5432/prod",
-        "smtp_password": "mailpass789",
-        "debug": True,
-        "aws_access_key": "AKIAIOSFODNN7EXAMPLE",
-        "aws_secret_key": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-    })
+    return jsonify(
+        {
+            "database": DB_PATH,
+            "secret_key": "super-secret-key-12345",
+            "api_key": "sk-live-FAKE-KEY-FOR-TESTING-abc123xyz",
+            "admin_password": "admin123",
+            "db_connection_string": "postgresql://admin:admin123@localhost:5432/prod",
+            "smtp_password": "mailpass789",
+            "debug": True,
+            "aws_access_key": "AKIAIOSFODNN7EXAMPLE",
+            "aws_secret_key": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
