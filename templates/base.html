@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Vuln Platform{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav>
+    <a href="/" class="brand">&#128680; Vuln Platform</a>
+    <div class="nav-links">
+      <a href="/login">Login</a>
+      <a href="/search?q=test">Search</a>
+      <a href="/comment">Comments</a>
+      <a href="/ping?host=127.0.0.1">Ping</a>
+      <a href="/debug">Debug</a>
+    </div>
+  </nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p class="warn">WARNING: Deliberately vulnerable application — for testing only.</p>
+  </footer>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

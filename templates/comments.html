@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Comments{% endblock %}
+{% block content %}
+<h2>Comments</h2>
+<form method="POST" action="/comment">
+  <input name="author" placeholder="Name"><br>
+  <textarea name="body" placeholder="Comment"></textarea><br>
+  <button type="submit">Post</button>
+</form>
+
+<h3>All Comments</h3>
+{% for c in comments %}
+  <div class="comment-box">
+    {# VULN: Stored XSS — author and body rendered with |safe #}
+    <b>{{ c.author | safe }}</b>: {{ c.body | safe }}
+  </div>
+{% endfor %}
+
+<p><a href="/">Back</a></p>
+{% endblock %}

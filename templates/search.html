@@ -1,0 +1,17 @@
+{# VULN: autoescape disabled — user input rendered raw #}
+{% autoescape false %}
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h2>Search</h2>
+<form>
+  <input name="q" value="{{ query }}" placeholder="Search...">
+  <button>Search</button>
+</form>
+
+{# VULN: Reflected XSS — query rendered without escaping #}
+<p>Results for: {{ query }}</p>
+
+<p><a href="/">Back</a></p>
+{% endblock %}
+{% endautoescape %}

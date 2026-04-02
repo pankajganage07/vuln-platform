@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}User Profile{% endblock %}
+{% block content %}
+<h2>User Profile</h2>
+{# VULN: IDOR — displays full user record including password #}
+<pre>{{ user }}</pre>
+<p>Try /user/1, /user/2, /user/3 ...</p>
+<p><a href="/">Back</a></p>
+{% endblock %}

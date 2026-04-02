@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Debug{% endblock %}
+{% block content %}
+<h2>Debug Information</h2>
+
+{# VULN: Information Disclosure — env vars and server info exposed #}
+<h3>Environment Variables</h3>
+<pre>{{ env_vars }}</pre>
+
+<h3>Server Paths</h3>
+<pre>
+App root: {{ server_info.app_root }}
+DB path:  {{ server_info.db_path }}
+Python:   {{ server_info.python }}
+PID:      {{ server_info.pid }}
+</pre>
+<p><a href="/">Back</a></p>
+{% endblock %}

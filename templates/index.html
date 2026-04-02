@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Home — Vuln Platform{% endblock %}
+{% block content %}
+<h1>&#128680; VULNERABLE APPLICATION — FOR TESTING ONLY &#128680;</h1>
+<p class="warn">WARNING: This application contains intentional security vulnerabilities.</p>
+<p>Do not deploy in production or expose to the internet!</p>
+
+<h2>Available Endpoints:</h2>
+<ul class="endpoint-list">
+  <li><a href="/login">/login</a> — SQL Injection, XSS</li>
+  <li><a href="/search?q=test">/search</a> — Reflected XSS</li>
+  <li><a href="/comment">/comment</a> — Stored XSS</li>
+  <li><a href="/ping?host=127.0.0.1">/ping</a> — Command Injection</li>
+  <li><a href="/file/etc/passwd">/file/&lt;path&gt;</a> — Path Traversal</li>
+  <li><a href="/user/1">/user/&lt;id&gt;</a> — Broken Access Control, IDOR</li>
+  <li><a href="/debug">/debug</a> — Information Disclosure</li>
+  <li><a href="/redirect?url=https://example.com">/redirect</a> — Open Redirect</li>
+  <li><a href="/fetch?url=http://127.0.0.1:5000">/fetch</a> — SSRF</li>
+  <li><a href="/api/config">/api/config</a> — Exposed Credentials</li>
+</ul>
+
+<h2>Test Credentials:</h2>
+<ul>
+  <li>Username: <code>admin</code>, Password: <code>admin123</code></li>
+  <li>Username: <code>user</code>, Password: <code>password</code></li>
+  <li>SQL Injection: <code>' OR '1'='1</code></li>
+</ul>
+{% endblock %}
