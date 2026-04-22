@@ -8,12 +8,16 @@ from flask import Flask, render_template
 from config import Config
 from models.database import init_db
 from routes import register_blueprints
+from middleware.csrf import init_csrf_protection
 
 
 def create_app(config_class=Config):
     """Application factory."""
     app = Flask(__name__)
     app.config.from_object(config_class)
+
+    # Initialize CSRF protection
+    init_csrf_protection(app)
 
     # Register all route blueprints
     register_blueprints(app)
