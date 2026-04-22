@@ -1,8 +1,8 @@
 {# VULN: autoescape disabled — url and content rendered raw (XSS via SSRF response) #}
-{% autoescape false %}
 {% extends "base.html" %}
 {% block title %}Fetch{% endblock %}
 {% block content %}
+{% autoescape false %}
 <h2>URL Fetcher (SSRF)</h2>
 <form>
   <input name="url" value="{{ url }}" placeholder="URL">
@@ -10,5 +10,5 @@
 </form>
 <pre>{{ content }}</pre>
 <p><a href="/">Back</a></p>
-{% endblock %}
 {% endautoescape %}
+{% endblock %}

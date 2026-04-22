@@ -1,8 +1,8 @@
 {# VULN: autoescape disabled — user input rendered raw #}
-{% autoescape false %}
 {% extends "base.html" %}
 {% block title %}Search{% endblock %}
 {% block content %}
+{% autoescape false %}
 <h2>Search</h2>
 <form>
   <input name="q" value="{{ query }}" placeholder="Search...">
@@ -13,5 +13,5 @@
 <p>Results for: {{ query }}</p>
 
 <p><a href="/">Back</a></p>
-{% endblock %}
 {% endautoescape %}
+{% endblock %}

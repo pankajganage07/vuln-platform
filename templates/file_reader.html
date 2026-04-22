@@ -1,10 +1,10 @@
 {# VULN: autoescape disabled — filepath and content rendered raw #}
-{% autoescape false %}
 {% extends "base.html" %}
 {% block title %}File Reader{% endblock %}
 {% block content %}
+{% autoescape false %}
 <h2>File: {{ filepath }}</h2>
 <pre>{{ content }}</pre>
 <p><a href="/">Back</a></p>
-{% endblock %}
 {% endautoescape %}
+{% endblock %}
