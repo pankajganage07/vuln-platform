@@ -15,11 +15,10 @@ class User:
         self.role = role
 
     def to_dict(self):
-        # VULN: exposes password in serialised representation
+        # Fixed: removed password from serialised representation
         return {
             "id": self.id,
             "username": self.username,
-            "password": self.password,
             "role": self.role,
         }
 
@@ -31,14 +30,12 @@ class User:
     def find_by_credentials(username, password):
         """Authenticate a user.
 
-        VULN: SQL Injection — uses string formatting instead of parameterised query.
+        Fixed: SQL Injection — now uses parameterised query.
         """
         conn = get_db()
-        query = (
-            f"SELECT * FROM users WHERE username='{username}' AND password='{password}'"
-        )
+        query = "SELECT * FROM users WHERE username=? AND password=?"
         try:
-            row = conn.execute(query).fetchone()
+            row = conn.execute(query, (username, password)).fetchone()
         except Exception:
             row = None
         conn.close()
@@ -63,12 +60,12 @@ class User:
     def search(keyword):
         """Search users by username.
 
-        VULN: SQL Injection — string concatenation in LIKE clause.
+        Fixed: SQL Injection — now uses parameterised query.
         """
         conn = get_db()
-        query = f"SELECT * FROM users WHERE username LIKE '%{keyword}%'"
+        query = "SELECT * FROM users WHERE username LIKE ?"
         try:
-            rows = conn.execute(query).fetchall()
+            rows = conn.execute(query, (f"%{keyword}%",)).fetchall()
         except Exception:
             rows = []
         conn.close()
@@ -78,14 +75,12 @@ class User:
     def log_action(action, detail):
         """Write to the audit log.
 
-        VULN: SQL Injection — detail parameter concatenated.
+        Fixed: SQL Injection — now uses parameterised query.
         """
         conn = get_db()
-        query = (
-            f"INSERT INTO audit_log (action, detail) VALUES ('{action}', '{detail}')"
-        )
+        query = "INSERT INTO audit_log (action, detail) VALUES (?, ?)"
         try:
-            conn.execute(query)
+            conn.execute(query, (action, detail))
             conn.commit()
         except Exception:
             pass
